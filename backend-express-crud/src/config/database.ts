@@ -90,15 +90,26 @@ export const initDb = async () => {
       ) ENGINE=InnoDB;
     `);
 
-    // 5.5. Seed default Admin if users table is empty (Optional - for local testing convenience)
-    const [userRows]: any = await connection.query('SELECT COUNT(*) as count FROM users');
-    if (userRows[0].count === 0) {
+    // 5.5. Seed default Admin, Operator, and Viewer if they do not exist
+    const [adminCheck]: any = await connection.query('SELECT id FROM users WHERE email = ?', ['admin@example.com']);
+    if (adminCheck.length === 0) {
       const adminPassword = await bcrypt.hash('admin123', 10);
-      await connection.query(`
-        INSERT INTO users (name, email, password, role) VALUES 
-        ('Admin', 'admin@example.com', ?, 'admin')
-      `, [adminPassword]);
+      await connection.query("INSERT INTO users (name, email, password, role) VALUES ('Admin', 'admin@example.com', ?, 'admin')", [adminPassword]);
       console.log('Default Admin user seeded (admin@example.com / admin123).');
+    }
+
+    const [operatorCheck]: any = await connection.query('SELECT id FROM users WHERE email = ?', ['operator@example.com']);
+    if (operatorCheck.length === 0) {
+      const operatorPassword = await bcrypt.hash('operator123', 10);
+      await connection.query("INSERT INTO users (name, email, password, role) VALUES ('Operator', 'operator@example.com', ?, 'operator')", [operatorPassword]);
+      console.log('Default Operator user seeded (operator@example.com / operator123).');
+    }
+
+    const [viewerCheck]: any = await connection.query('SELECT id FROM users WHERE email = ?', ['viewer@example.com']);
+    if (viewerCheck.length === 0) {
+      const viewerPassword = await bcrypt.hash('viewer123', 10);
+      await connection.query("INSERT INTO users (name, email, password, role) VALUES ('Viewer', 'viewer@example.com', ?, 'viewer')", [viewerPassword]);
+      console.log('Default Viewer user seeded (viewer@example.com / viewer123).');
     }
 
     // 6. Seed default Program Studi if empty

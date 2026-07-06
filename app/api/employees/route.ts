@@ -1,12 +1,9 @@
 import { NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
-import { PrismaClient } from '@prisma/client'
-import { PrismaMariaDb } from '@prisma/adapter-mariadb'
+import prisma from '@/lib/prisma'
 
 export const runtime = 'nodejs'
-
-const prisma = new PrismaClient({ adapter: new PrismaMariaDb(process.env.DATABASE_URL!) })
 
 async function parseForm(req: Request) {
   const formData = await req.formData()
@@ -35,8 +32,8 @@ export async function GET(req: Request) {
     const where: any = {}
     if (q) {
       where.OR = [
-        { name: { contains: q, mode: 'insensitive' } },
-        { email: { contains: q, mode: 'insensitive' } },
+        { name: { contains: q } },
+        { email: { contains: q } },
       ]
     }
     if (status) {

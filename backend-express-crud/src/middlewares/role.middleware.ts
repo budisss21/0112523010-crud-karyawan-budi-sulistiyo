@@ -1,7 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from './auth.middleware';
 
-export const roleMiddleware = (allowedRoles: string[]) => {
+export const allowRoles = (...roles: string[]) => {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     // 1. Cek apakah req.user di-populate oleh authMiddleware
     if (!req.user) {
@@ -12,7 +12,7 @@ export const roleMiddleware = (allowedRoles: string[]) => {
     }
 
     // 2. Cek apakah role user diizinkan
-    if (!allowedRoles.includes(req.user.role)) {
+    if (!roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
         message: 'Forbidden: Anda tidak memiliki akses untuk resource ini'
